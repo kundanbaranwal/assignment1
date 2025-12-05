@@ -12,7 +12,6 @@ const configureWebSocket = require("./config/websocket");
 const app = express();
 const server = http.createServer(app);
 
-// CORS configuration
 const corsOptions = {
   origin: (origin, callback) => {
     const allowedOrigins = [
@@ -33,13 +32,11 @@ const corsOptions = {
   maxAge: 3600,
 };
 
-// Middleware
 app.use(compression());
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Database connection
 mongoose
   .connect(process.env.MONGODB_URI, {
     useNewUrlParser: true,
@@ -51,21 +48,17 @@ mongoose
     process.exit(1);
   });
 
-// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/channels", channelRoutes);
 app.use("/api/messages", messageRoutes);
 
-// Health check
 app.get("/api/health", (req, res) => {
   res.json({ status: "OK", message: "Server is running" });
 });
 
-// Configure WebSocket
 const io = configureWebSocket(server);
 app.set("io", io);
 
-// Error handling middleware
 app.use((err, req, res, next) => {
   console.error("Error:", err);
   res
@@ -73,7 +66,6 @@ app.use((err, req, res, next) => {
     .json({ message: "Internal server error", error: err.message });
 });
 
-// Start server
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);

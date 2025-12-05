@@ -9,7 +9,6 @@ exports.createChannel = async (req, res) => {
       return res.status(400).json({ message: "Channel name is required" });
     }
 
-    // Create channel
     const channel = new Channel({
       name,
       description: description || "",
@@ -38,7 +37,6 @@ exports.createChannel = async (req, res) => {
 
 exports.getChannels = async (req, res) => {
   try {
-    // Get public channels and private channels where user is a member
     const channels = await Channel.find({
       $or: [
         { isPrivate: false },
@@ -68,7 +66,6 @@ exports.getChannelById = async (req, res) => {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check access for private channels
     if (
       channel.isPrivate &&
       !channel.members.some((m) => m._id.equals(req.user.userId))
@@ -93,14 +90,12 @@ exports.inviteUser = async (req, res) => {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check if requester is channel creator
     if (!channel.createdBy.equals(req.user.userId)) {
       return res
         .status(403)
         .json({ message: "Only channel creator can invite members" });
     }
 
-    // Check if user already a member
     if (channel.members.some((m) => m.equals(userId))) {
       return res.status(400).json({ message: "User is already a member" });
     }
@@ -130,7 +125,6 @@ exports.removeUser = async (req, res) => {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check if requester is channel creator
     if (!channel.createdBy.equals(req.user.userId)) {
       return res
         .status(403)
@@ -162,17 +156,14 @@ exports.deleteChannel = async (req, res) => {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check if requester is channel creator
     if (!channel.createdBy.equals(req.user.userId)) {
       return res
         .status(403)
         .json({ message: "Only channel creator can delete this channel" });
     }
 
-    // Delete all messages in this channel
     await Message.deleteMany({ channel: id });
 
-    // Delete the channel
     await Channel.findByIdAndDelete(id);
 
     res.json({

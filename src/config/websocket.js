@@ -22,7 +22,6 @@ const configureWebSocket = (server) => {
     },
   });
 
-  // Middleware to verify JWT on connection
   io.use((socket, next) => {
     try {
       const token = socket.handshake.auth.token;
@@ -43,13 +42,11 @@ const configureWebSocket = (server) => {
       `User ${socket.user.username} connected with socket ${socket.id}`
     );
 
-    // Join channel room
     socket.on("join-channel", async (channelId) => {
       try {
         socket.join(channelId);
         console.log(`User ${socket.user.username} joined channel ${channelId}`);
 
-        // Get all users currently in this channel
         const sockets = io.sockets.adapter.rooms.get(channelId);
         if (sockets) {
           const onlineUsers = new Set();
@@ -68,7 +65,6 @@ const configureWebSocket = (server) => {
           socket.emit("channel-online-users", uniqueUsers);
         }
 
-        // Notify others
         socket.to(channelId).emit("user-online", {
           userId: socket.user.userId,
           username: socket.user.username,
@@ -78,7 +74,6 @@ const configureWebSocket = (server) => {
       }
     });
 
-    // Leave channel room
     socket.on("leave-channel", (channelId) => {
       socket.leave(channelId);
       socket.to(channelId).emit("user-offline", {
@@ -88,7 +83,6 @@ const configureWebSocket = (server) => {
       console.log(`User ${socket.user.username} left channel ${channelId}`);
     });
 
-    // Handle new message
     socket.on("new-message", (data) => {
       const { channelId, message } = data;
       io.to(channelId).emit("receive-message", {
@@ -103,7 +97,6 @@ const configureWebSocket = (server) => {
       );
     });
 
-    // Handle typing indicator
     socket.on("typing", (data) => {
       const { channelId } = data;
       socket.to(channelId).emit("user-typing", {
@@ -112,7 +105,6 @@ const configureWebSocket = (server) => {
       });
     });
 
-    // Handle stop typing
     socket.on("stop-typing", (data) => {
       const { channelId } = data;
       socket.to(channelId).emit("user-stop-typing", {
@@ -121,7 +113,6 @@ const configureWebSocket = (server) => {
       });
     });
 
-    // Disconnect
     socket.on("disconnect", () => {
       console.log(`User ${socket.user.username} disconnected`);
     });

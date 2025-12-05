@@ -5,13 +5,11 @@ exports.getMessages = async (req, res) => {
   try {
     const { channelId } = req.params;
 
-    // Verify channel exists
     const channel = await Channel.findById(channelId);
     if (!channel) {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check access for private channels
     if (
       channel.isPrivate &&
       !channel.members.some((m) => m.equals(req.user.userId))
@@ -42,13 +40,11 @@ exports.sendMessage = async (req, res) => {
         .json({ message: "Content and channel ID are required" });
     }
 
-    // Verify channel exists
     const channel = await Channel.findById(channelId);
     if (!channel) {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check access for private channels
     if (
       channel.isPrivate &&
       !channel.members.some((m) => m.equals(req.user.userId))
@@ -87,7 +83,6 @@ exports.markAsRead = async (req, res) => {
       return res.status(404).json({ message: "Message not found" });
     }
 
-    // Check if user has already read this message
     const alreadyRead = message.readBy.some((read) =>
       read.userId.equals(req.user.userId)
     );
@@ -103,7 +98,6 @@ exports.markAsRead = async (req, res) => {
     await message.populate("sender", "username email");
     await message.populate("readBy.userId", "username");
 
-    // Emit read receipt update to all users in the channel via socket
     const io = req.app.get("io");
     if (io) {
       io.to(message.channel.toString()).emit("message-read", {
@@ -128,15 +122,13 @@ exports.markAsRead = async (req, res) => {
 exports.getMessageHistory = async (req, res) => {
   try {
     const { channelId, skip } = req.params;
-    const limit = 20; // Load 20 messages per request
+    const limit = 20;
 
-    // Verify channel exists
     const channel = await Channel.findById(channelId);
     if (!channel) {
       return res.status(404).json({ message: "Channel not found" });
     }
 
-    // Check access for private channels
     if (
       channel.isPrivate &&
       !channel.members.some((m) => m.equals(req.user.userId))
@@ -153,11 +145,9 @@ exports.getMessageHistory = async (req, res) => {
 
     res.json(messages.reverse());
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Failed to fetch message history",
-        error: error.message,
-      });
+    res.status(500).json({
+      message: "Failed to fetch message history",
+      error: error.message,
+    });
   }
 };
